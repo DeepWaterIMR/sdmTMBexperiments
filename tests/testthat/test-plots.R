@@ -60,3 +60,29 @@ test_that("bubble_map merges the size/colour legend without warnings", {
   )
   expect_s3_class(p2, "ggplot")
 })
+
+test_that("bubble_map legend ends at the last populated bin", {
+  skip_on_cran()
+  skip_if_not_installed("ggspatial")
+  skip_if_no_map_data()
+  x <- data.frame(lon = 4 + seq_len(7) / 10, lat = 60 + seq_len(7) / 10,
+                  value = c(0, 1, 2, 4, 8, 12, 17))
+
+  for (filled in c(TRUE, FALSE)) {
+    for (max_value in c(17, 17.4)) {
+      x$value[7L] <- max_value
+      p <- bubble_map(x, filled_circles = filled)
+      built <- ggplot2::ggplot_build(p)
+      size <- built$plot$scales$get_scales("size")
+      colour <- built$plot$scales$get_scales(if (filled) "fill" else "colour")
+      expect_equal(size$get_limits(), c(0, ceiling(max_value)))
+      expect_equal(colour$get_limits(), size$get_limits())
+      expect_equal(max(size$get_breaks()), max(size$get_limits()))
+      expect_equal(colour$get_breaks(), size$get_breaks())
+      expect_true(all(is.finite(tail(built$data, 1L)[[1L]]$size)))
+    }
+  }
+
+  zero <- ggplot2::ggplot_build(bubble_map(transform(x, value = 0)))
+  expect_equal(zero$plot$scales$get_scales("size")$get_limits(), c(0, 1))
+})
