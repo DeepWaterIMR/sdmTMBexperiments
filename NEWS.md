@@ -1,3 +1,11 @@
+# sdmTMBexperiments 0.1.17
+
+2026-12-09 Bubble map legend limits.
+
+## Bug fixes
+
+* `bubble_map()` ends the bubble-size and fill or colour scales at the final bin break, removing the empty circle at the end of the merged legend.
+
 # sdmTMBexperiments 0.1.16
 
 2026-11-27 Survey scatter plot without survey indices.

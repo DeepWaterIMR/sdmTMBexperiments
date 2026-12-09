@@ -185,6 +185,10 @@ examples/vignettes or from user review. Each is also noted in `NEWS.md`.
     a `label`) and returns a `type = "crashed"` row, the same fallback a crashed
     model already got.
 
+20. **`bubble_map()` legend had an empty upper bin.** The size and colour
+    limits extended beyond the last break. Both scales now end at that break,
+    keeping the combined guide aligned for filled and outlined circles.
+
 ## Portability change
 The source repo used `future::multicore`; the package first switched to the
 portable `future::multisession`. Since 0.1.9 `.setup_parallel()` uses

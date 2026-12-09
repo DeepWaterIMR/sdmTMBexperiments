@@ -26,7 +26,7 @@
 #'
 #' @section AI assistance:
 #' AI-assisted (model not recorded); not yet reviewed in full by the current
-#' model.
+#' model. Legend scale edited with GPT-6.2 Sol (OpenAI), 2026-12-09.
 #'
 #' @author Mikko Vihtakari
 #' @seealso [ggOceanMaps::basemap()]
@@ -69,7 +69,8 @@ bubble_map <- function(
   year_col <- grep("year", colnames(x), ignore.case = TRUE, value = TRUE)[1]
   if (!is.na(year_col)) x[["year"]] <- x[[year_col]]
 
-  max_val <- ceiling(max(x$value, na.rm = TRUE))
+  max_val <- max(1, ceiling(max(x$value, na.rm = TRUE)))
+  scale_limits <- c(0, max_val)
   color_breaks <- sort(unique(c(
     0,
     unname(floor(
@@ -78,7 +79,7 @@ bubble_map <- function(
     )),
     max_val
   )))
-  color_breaks <- color_breaks[color_breaks <= (max_val + 1)]
+  # End the scales at the last break so the guide has no extra bin.
 
   # guide = "bins" here must match scale_size_binned()'s guide below, or
   # ggplot2 can't merge the fill/colour and size scales into one legend.
@@ -86,14 +87,14 @@ bubble_map <- function(
     ggplot2::binned_scale(
       aesthetics = "fill",
       palette = function(z) scales::viridis_pal(option = "turbo")(length(color_breaks) - 1),
-      limits = c(0, max_val + 1), breaks = color_breaks, show.limits = TRUE,
+      limits = scale_limits, breaks = color_breaks, show.limits = TRUE,
       guide = "bins"
     )
   } else {
     ggplot2::binned_scale(
       aesthetics = "colour",
       palette = function(z) scales::viridis_pal(option = "turbo")(length(color_breaks) - 1),
-      limits = c(0, max_val + 1), breaks = color_breaks, show.limits = TRUE,
+      limits = scale_limits, breaks = color_breaks, show.limits = TRUE,
       guide = "bins"
     )
   }
@@ -138,7 +139,7 @@ bubble_map <- function(
     # scale_size_binned() (not the continuous scale_size()) so its legend
     # keys match pos_scale's binned fill/colour keys and ggplot merges them
     # into one combined size+colour legend instead of two separate ones.
-    ggplot2::scale_size_binned(breaks = color_breaks, limits = c(0, max_val + 1),
+    ggplot2::scale_size_binned(breaks = color_breaks, limits = scale_limits,
                                range = c(1, 14), guide = "bins") +
     pos_scale +
     ggplot2::theme(legend.position = "bottom")

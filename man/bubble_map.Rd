@@ -58,7 +58,7 @@ overview of survey data before modelling.
 \section{AI assistance}{
 
 AI-assisted (model not recorded); not yet reviewed in full by the current
-model.
+model. Legend scale edited with GPT-6.2 Sol (OpenAI), 2026-12-09.
 }
 
 \examples{
